@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conecta Empleo - Plataforma UX/UI</title>
+  <style>
+    :root {
+      --bg-60: #F8FAFC;
+      --primary-30: #1E3A8A;
+      --primary-light: #EFF6FF;
+      --accent-10: #F97316;
+      --accent-hover: #EA580C;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --card-bg: #FFFFFF;
+      --border: #CBD5E1;
+      --success: #15803D;
+      --base-size: 16px;
+    }
+
+    body.high-contrast {
+      --bg-60: #000000;
+      --primary-30: #1D4ED8;
+      --primary-light: #1E293B;
+      --card-bg: #111827;
+      --text-main: #FFFFFF;
+      --text-muted: #E2E8F0;
+      --border: #FACC15;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: var(--base-size); }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg-60);
+      color: var(--text-main);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    /* Barra de Navegación (30% Secundario) */
+    header {
+      background-color: var(--primary-30);
+      color: #FFFFFF;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .nav-btn {
+      background: rgba(255,255,255,0.15);
+      color: #FFF;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background-color: var(--accent-10);
+      border-color: var(--accent-10);
+    }
+
+    /* Contenedor General */
+    main { max-width: 1120px; margin: 1.5rem auto; padding: 0 1rem; }
+    .view-section { display: none; animation: fadeIn 0.25s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .badge-segment {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-30);
+      border: 1px solid var(--primary-30);
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    body.high-contrast .badge-segment { color: #FFF; }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .card h3 { color: var(--primary-30); margin-bottom: 0.5rem; font-size: 1.1rem; }
+    body.high-contrast .card h3 { color: #93C5FD; }
+
+    /* Botones Acento (10%) y Secundarios */
+    .btn-accent {
+      background-color: var(--accent-10);
+      color: #FFFFFF;
+      border: none;
+      padding: 0.6rem 1.1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--primary-30);
+      color: var(--primary-30);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.high-contrast .btn-outline { border-color: #FFF; color: #FFF; }
+
+    /* PANTALLA 1: Simulación Vista Móvil */
+    .mobile-frame {
+      max-width: 430px;
+      margin: 0 auto;
+      border: 3px solid var(--primary-30);
+      border-radius: 20px;
+      padding: 1rem;
+      background: var(--bg-60);
+    }
+    .alert-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem;
+      background: var(--primary-light);
+      border-left: 4px solid var(--accent-10);
+      border-radius: 4px;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .chat-box {
+      background: var(--primary-light);
+      padding: 0.75rem;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--primary-30);
+      color: #FFF;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin: 0.25rem 0.2rem 0 0;
+    }
+    .tag-pill button { background: none; border: none; color: #FFF; cursor: pointer; font-weight: bold; }
+
+    /* PANTALLA 2: Grid Escritorio Comparador */
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 1.25rem;
+    }
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .match-badge {
+      background: var(--success);
+      color: #FFF;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .slider-group { margin: 0.75rem 0; }
+    .slider-group label { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 600; }
+    .slider-group input { width: 100%; accent-color: var(--accent-10); }
+
+    /* PANTALLA 3: Accesibilidad y Reconversión */
+    .a11y-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--primary-light);
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.5rem 0 1rem;
+    }
+    .progress-fill { width: 66%; height: 100%; background: var(--accent-10); }
+    .confirmation-banner {
+      display: none;
+      background: #DCFCE7;
+      color: #14532D;
+      border: 1px solid #15803D;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .desktop-grid, .compare-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">Conecta Empleo</div>
+    <nav aria-label="Navegación por segmentos">
+      <button class="nav-btn active" onclick="switchView('seg1', this)">1. Estudiantes (Móvil)</button>
+      <button class="nav-btn" onclick="switchView('seg2', this)">2. Profesionales (Web)</button>
+      <button class="nav-btn" onclick="switchView('seg3', this)">3. Cambio de Sector</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= PANTALLA 1: ESTUDIANTES ================= -->
+    <section id="seg1" class="view-section active">
+      <div class="mobile-frame">
+        <span class="badge-segment">Segmento 1: Estudiantes y Egresados</span>
+
+        <!-- Funcionalidad 1: Privacidad -->
+        <div class="card">
+          <h3>🔒 Certificado de Privacidad Activo</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted);">Tus datos personales están cifrados. Tú decides qué empresas acceden a tu CV.</p>
+          <div style="margin-top: 0.6rem;">
+            <label style="font-size: 0.85rem; font-weight: 600;">
+              <input type="checkbox" checked /> Visible solo para empresas verificadas
+            </label>
+          </div>
+        </div>
+
+        <!-- Funcionalidad 2: Avisos de Actividad -->
+        <div class="card">
+          <h3>🔔 Avisos de tu Actividad</h3>
+          <div class="alert-item">
+            <span><strong>CV Registrado:</strong> Practicante UX</span>
+            <span style="color: var(--success); font-weight: 700;">✓ Enviado</span>
+          </div>
+          <div class="alert-item">
+            <span><strong>Cierra hoy:</strong> Beca Frontend</span>
+            <span style="color: var(--accent-10); font-weight: 700;">⏰ 23:59</span>
+          </div>
+        </div>
+
+        <!-- Funcionalidad 3 + IA: Chatbot Formativo y Glosario -->
+        <div class="card">
+          <h3>🤖 Asistente IA y Glosario Técnico</h3>
+          <div class="chat-box" id="chatResponse">
+            <strong>IA:</strong> Basado en tu interés en <em>Diseño UI</em>, te sugiero el curso gratuito de <em>Prototipado en Figma</em>.
+          </div>
+          <div style="margin-top: 0.6rem;">
+            <small><strong>Criterios IA (Control del usuario):</strong></small><br />
+            <span class="tag-pill">Sin experiencia <button onclick="this.parentElement.remove()">×</button></span>
+            <span class="tag-pill">Remoto <button onclick="this.parentElement.remove()">×</button></span>
+          </div>
+          <div style="margin-top: 0.8rem; display: flex; gap: 0.5rem;">
+            <button class="btn-outline" onclick="toggleGlossary()">Ver glosario técnico</button>
+            <button class="btn-accent" onclick="recalibrateChat()">Recalibrar IA</button>
+          </div>
+          <p id="glossaryBox" style="display:none; margin-top:0.6rem; font-size:0.85rem; background:var(--primary-light); padding:0.5rem; border-radius:6px;">
+            <strong>Glosario:</strong> <em>"Wireframe"</em> significa boceto estructural de baja fidelidad de una pantalla.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA 2: PROFESIONALES ================= -->
+    <section id="seg2" class="view-section">
+      <span class="badge-segment">Segmento 2: Profesionales con Experiencia</span>
+      <div class="desktop-grid">
+        <!-- Control IA y Pre-check -->
+        <aside>
+          <div class="card">
+            <h3>🎛️ Control de Match IA (XAI)</h3>
+            <label style="font-size: 0.9rem; font-weight: 600;">
+              <input type="checkbox" id="iaToggle" checked onchange="updateMatch()" /> Activar cálculo IA
+            </label>
+            <div class="slider-group">
+              <label><span>Salario</span><span id="valSal">50%</span></label>
+              <input type="range" id="salSlider" min="10" max="90" value="50" oninput="updateMatch()" />
+            </div>
+            <div class="slider-group">
+              <label><span>Modalidad Remota</span><span id="valMod">30%</span></label>
+              <input type="range" id="modSlider" min="10" max="90" value="30" oninput="updateMatch()" />
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>⚠️ Validador Pre-Postulación</h3>
+            <ul style="list-style: none; font-size: 0.9rem;">
+              <li style="color: var(--success);">✓ Título universitario cumplido</li>
+              <li style="color: var(--success);">✓ 3+ años de experiencia</li>
+              <li style="color: var(--accent-10); font-weight: 600;">! Oferta B exige Inglés C1 (No detectado)</li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- Panel Comparativo Multicriterio -->
+        <div class="card">
+          <h3>⚖️ Panel Comparativo de Oportunidades</h3>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">Compara salario, modalidad y beneficios antes de postular.</p>
+          <div class="compare-grid">
+            <div class="card" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4>Senior UX Designer</h4>
+                <span class="match-badge" id="matchA">92% Match</span>
+              </div>
+              <p style="margin: 0.6rem 0; font-size: 0.9rem;">
+                <strong>Remuneración:</strong> S/ 7,500<br />
+                <strong>Modalidad:</strong> 100% Remoto<br />
+                <strong>Ubicación:</strong> Lima / Nacional<br />
+                <strong>Beneficios:</strong> EPS + Bono anual
+              </p>
+              <button class="btn-accent" style="width:100%;" onclick="alert('Postulación validada y enviada a Senior UX Designer.')">Postular ahora</button>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h4>Product Designer Lead</h4>
+                <span class="match-badge" id="matchB" style="background: var(--primary-30);">78% Match</span>
+              </div>
+              <p style="margin: 0.6rem 0; font-size: 0.9rem;">
+                <strong>Remuneración:</strong> S/ 6,800<br />
+                <strong>Modalidad:</strong> Híbrido (2 días)<br />
+                <strong>Ubicación:</strong> San Isidro, Lima<br />
+                <strong>Beneficios:</strong> Seguro + Capacitación
+              </p>
+              <button class="btn-outline" style="width:100%;" onclick="alert('Advertencia: No cumples el requisito de Inglés C1.')">Revisar requisito</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PANTALLA 3: CAMBIO DE SECTOR ================= -->
+    <section id="seg3" class="view-section">
+      <span class="badge-segment">Segmento 3: Reconversión Laboral y Accesibilidad</span>
+
+      <!-- Barra de Diseño Inclusivo -->
+      <div class="a11y-bar">
+        <div><strong>Paso 2 de 3:</strong> Mapeo de habilidades y postulación guiada</div>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-outline" onclick="changeFont(-2)">A-</button>
+          <button class="btn-outline" onclick="changeFont(2)">A+</button>
+          <button class="btn-outline" onclick="document.body.classList.toggle('high-contrast')">Alto Contraste</button>
+        </div>
+      </div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+
+      <!-- IA Mapeador Editable -->
+      <div class="card">
+        <h3>🤖 Mapeador IA de Habilidades Transferibles (Editable)</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted);">Detectamos compatibilidad de tu experiencia previa con nuevos rubros. Edita o elimina etiquetas si deseas:</p>
+        <div id="skillsContainer" style="margin: 0.75rem 0;">
+          <span class="tag-pill">Atención al cliente → Customer Success <button onclick="this.parentElement.remove()">×</button></span>
+          <span class="tag-pill">Gestión de equipos → Scrum / Agile <button onclick="this.parentElement.remove()">×</button></span>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <input type="text" id="newSkillInput" placeholder="Agregar habilidad manualmente..." style="padding:0.45rem; border:1px solid var(--border); border-radius:6px; flex:1;" />
+          <button class="btn-outline" onclick="addSkill()">+ Agregar</button>
+        </div>
+      </div>
+
+      <!-- Oportunidad con Guardado y Confirmación de CV -->
+      <div class="card">
+        <h3>Especialista de Soporte B2B (Sector Tecnología)</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.8rem;">No requiere experiencia previa en TI • Fecha límite: <strong>15 de Diciembre</strong></p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+          <button class="btn-outline" id="saveBtn" onclick="saveOpportunity()">🔖 Guardar fecha límite</button>
+          <button class="btn-accent" onclick="sendCV()">Enviar CV con 1 clic</button>
+        </div>
+
+        <div class="confirmation-banner" id="cvConfirm">
+          <strong>✅ ¡Currículum registrado con éxito!</strong> (Código de constancia: <code>#CE-2026-89</code>).<br />
+          <small>Recibirás notificaciones en cada etapa del proceso.</small><br />
+          <button class="btn-outline" style="margin-top:0.5rem; border-color:#14532D; color:#14532D;" onclick="undoCV()">Deshacer envío</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchView(id, btn) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function toggleGlossary() {
+      const box = document.getElementById('glossaryBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function recalibrateChat() {
+      document.getElementById('chatResponse').innerHTML =
+        '<strong>IA (Actualizado):</strong> Nuevas rutas generadas según tus etiquetas activas: <em>Certificación en Accesibilidad Web</em>.';
+    }
+
+    function updateMatch() {
+      const active = document.getElementById('iaToggle').checked;
+      const sal = parseInt(document.getElementById('salSlider').value);
+      const mod = parseInt(document.getElementById('modSlider').value);
+      document.getElementById('valSal').textContent = sal + '%';
+      document.getElementById('valMod').textContent = mod + '%';
+
+      const mA = document.getElementById('matchA');
+      const mB = document.getElementById('matchB');
+      if (!active) {
+        mA.textContent = 'IA Desactivada';
+        mB.textContent = 'IA Desactivada';
+        return;
+      }
+      const scoreA = Math.min(99, Math.round(70 + (sal * 0.25) + (mod * 0.15)));
+      const scoreB = Math.min(95, Math.round(65 + (sal * 0.15) + (mod * 0.05)));
+      mA.textContent = scoreA + '% Match';
+      mB.textContent = scoreB + '% Match';
+    }
+
+    let currentFont = 16;
+    function changeFont(delta) {
+      currentFont = Math.min(22, Math.max(14, currentFont + delta));
+      document.documentElement.style.setProperty('--base-size', currentFont + 'px');
+    }
+
+    function addSkill() {
+      const input = document.getElementById('newSkillInput');
+      if (!input.value.trim()) return;
+      const span = document.createElement('span');
+      span.className = 'tag-pill';
+      span.innerHTML = `${input.value} <button onclick="this.parentElement.remove()">×</button>`;
+      document.getElementById('skillsContainer').appendChild(span);
+      input.value = '';
+    }
+
+    function saveOpportunity() {
+      const btn = document.getElementById('saveBtn');
+      btn.textContent = '✓ Guardado (Recordatorio activo: 14 Dic)';
+      btn.style.borderColor = '#15803D';
+      btn.style.color = '#15803D';
+    }
+
+    function sendCV() {
+      document.getElementById('cvConfirm').style.display = 'block';
+    }
+
+    function undoCV() {
+      document.getElementById('cvConfirm').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
